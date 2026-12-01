@@ -24,6 +24,7 @@ import com.example.dummystore.ui.screens.others.OtherScreen
 import com.example.dummystore.ui.screens.productDetail.ProductDetail
 import com.example.dummystore.ui.screens.productDetail.ProductDetailViewModel
 import com.example.dummystore.ui.screens.categories.ProductByCategoriesScreen
+import com.example.dummystore.ui.screens.others.UserProfileScreen
 
 @Composable
 fun NestedNavigation(
@@ -71,6 +72,10 @@ fun NavGraphBuilder.othersGraph(
         composable(route = "auth") {
             AuthScreen(navController)
         }
+
+//        composable(route = "userProfile") {
+//            UserProfileScreen(navController)
+//        }
     }
 }
 

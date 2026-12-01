@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,8 +29,6 @@ import com.example.dummystore.data.Product
 import com.example.dummystore.data.Products
 import com.example.dummystore.data.Review
 import com.example.dummystore.ui.screens.main.article.ArticleCard
-import com.example.dummystore.ui.screens.navigation.Destinations
-import com.example.dummystore.ui.screens.navigation.MainTopAppBar
 import com.example.dummystore.ui.theme.DummyStoreTheme
 
 @Composable

@@ -18,4 +18,7 @@ interface ApiService {
 
     @GET("products/category/{categoryName}")
     suspend fun getProductsByCategory(@Path("categoryName") category: String): Products
+
+    @POST("auth/login")
+    suspend fun login(@Body authRequest: AuthRequest): User
 }

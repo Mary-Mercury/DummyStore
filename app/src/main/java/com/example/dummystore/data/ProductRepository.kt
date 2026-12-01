@@ -20,4 +20,7 @@ class ProductRepository @Inject constructor(private val apiService: ApiService) 
         return apiService.getProductsByCategory(category)
     }
 
+    suspend fun login(authRequest: AuthRequest): User {
+        return apiService.login(authRequest)
+    }
 }
