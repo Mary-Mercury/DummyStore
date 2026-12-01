@@ -1,5 +1,6 @@
 package com.example.dummystore.ui.screens.main
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.dummystore.data.ApiResult
 import com.example.dummystore.data.Dimensions
+import com.example.dummystore.data.MainUiState
 import com.example.dummystore.data.Meta
 import com.example.dummystore.data.Product
 import com.example.dummystore.data.Products
@@ -38,10 +40,8 @@ fun StartScreen(
     viewmodel: ProductsViewModel,
     onClickCatalog: () -> Unit
 ) {
-    val prodOfTheDay by viewmodel.prodOfTheDay.collectAsState()
-    val bestSellers by viewmodel.bestSellers.collectAsState()
-    val newProducts by viewmodel.newProducts.collectAsState()
     val articles by viewmodel.articles.collectAsState()
+    val uiState by viewmodel.uiState.collectAsState()
 
     Column(
         modifier = modifier
@@ -49,80 +49,56 @@ fun StartScreen(
             .padding(horizontal = 5.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        when (prodOfTheDay) {
+        when(uiState) {
             is ApiResult.Error -> {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(text = "Error")
+                }
             }
-
             ApiResult.Loading -> {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    CircularProgressIndicator()
+                }
             }
-
             is ApiResult.Success<*> -> {
-                val products = (prodOfTheDay as ApiResult.Success<Products>).data.products
+                val godsOfTheDay = (uiState as ApiResult.Success<MainUiState>).data.godsOfTheDay.products
+                val popularGods = (uiState as ApiResult.Success<MainUiState>).data.popularGods.products
+                val newGods = (uiState as ApiResult.Success<MainUiState>).data.newGods.products
                 PartOfScreen(
-                    products = products,
+                    products = godsOfTheDay,
                     type = "Products of the Day",
                     onClick = {
                         navController.navigate("productDetail/$it")
                     }
                 )
-            }
-        }
-        when (bestSellers) {
-            is ApiResult.Error -> {
-            }
-
-            ApiResult.Loading -> {
-            }
-
-            is ApiResult.Success<*> -> {
-                val products = (bestSellers as ApiResult.Success<Products>).data.products
                 PartOfScreen(
-                    products = products,
+                    products = popularGods,
                     type = "Popular products",
                     onClick = {
                         navController.navigate("productDetail/$it")
                     }
                 )
-            }
-        }
-        when (newProducts) {
-            is ApiResult.Error -> {
-            }
-
-            ApiResult.Loading -> {
-            }
-
-            is ApiResult.Success<*> -> {
-                val products = (newProducts as ApiResult.Success<Products>).data.products
                 PartOfScreen(
-                    products = products,
-                    type = "New stock in!",
+                    products = newGods,
+                    type = "New products!",
                     onClick = {
                         navController.navigate("productDetail/$it")
                     }
                 )
-            }
-        }
-
-        when (newProducts) {
-            is ApiResult.Error -> {
-            }
-
-            ApiResult.Loading -> {
-            }
-
-            is ApiResult.Success<*> -> {
                 Column {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 10.dp, horizontal = 5.dp)
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 5.dp)
                     ) {
-                        Text(
-                            text = "Our articles!",
-                            fontWeight = FontWeight.Bold
-                        )
+                        Text(text = "Our articles!", fontWeight = FontWeight.Bold)
                     }
                     LazyRow(
                         modifier = Modifier.fillMaxWidth()
@@ -130,9 +106,7 @@ fun StartScreen(
                         items(items = articles) { article ->
                             ArticleCard(
                                 article = article,
-                                onClick = {
-                                    navController.navigate("article_screen/${article.id}")
-                                }
+                                onClick = { navController.navigate("article_screen/${article.id}") }
                             )
                         }
                     }
