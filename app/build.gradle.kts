@@ -56,8 +56,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
-
-    implementation ("androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0")
+    implementation ("androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0")
 
     //retrofit
     implementation("com.squareup.retrofit2:retrofit:3.0.0")

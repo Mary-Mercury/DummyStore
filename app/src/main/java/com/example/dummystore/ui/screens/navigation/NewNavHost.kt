@@ -24,6 +24,7 @@ import com.example.dummystore.ui.screens.others.OtherScreen
 import com.example.dummystore.ui.screens.productDetail.ProductDetail
 import com.example.dummystore.ui.screens.productDetail.ProductDetailViewModel
 import com.example.dummystore.ui.screens.categories.ProductByCategoriesScreen
+import com.example.dummystore.ui.screens.others.UserProfileScreen
 
 @Composable
 fun NestedNavigation(
@@ -38,24 +39,17 @@ fun NestedNavigation(
         modifier = modifier
     ) {
         homeGraph(navController, onClick)
+
         categoriesGraph(navController)
 
-        composable(Destinations.CART.route) {
-            CartScreen()
-        }
+        composable(Destinations.CART.route) { CartScreen() }
 
         othersGraph(navController)
 
         composable(
             route = "productDetail/{productId}",
-            arguments = listOf(
-                navArgument("productId") { type = NavType.IntType }
-            ),
-            deepLinks = listOf(
-                navDeepLink {
-                    uriPattern = "https://dummyjson.com/products/{productId}"
-                }
-            )
+            arguments = listOf(navArgument("productId") { type = NavType.IntType }),
+            deepLinks = listOf(navDeepLink { uriPattern = "https://dummyjson.com/products/{productId}" } )
         ) { backStackEntry ->
             val productId = backStackEntry.arguments?.getInt("productId") ?: return@composable
             val viewModel = hiltViewModel<ProductDetailViewModel>()
@@ -78,6 +72,10 @@ fun NavGraphBuilder.othersGraph(
         composable(route = "auth") {
             AuthScreen(navController)
         }
+
+//        composable(route = "userProfile") {
+//            UserProfileScreen(navController)
+//        }
     }
 }
 
