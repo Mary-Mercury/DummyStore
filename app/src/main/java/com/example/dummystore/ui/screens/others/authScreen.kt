@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -14,26 +16,25 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.example.dummystore.data.AuthState
 
 @Composable
 fun AuthScreen(
     navController: NavController,
     modifier: Modifier = Modifier,
-    viewModel: LoginViewModel = hiltViewModel()
+    viewModel: LoginViewModel
 ) {
     val userLogin by viewModel.username.collectAsState()
     val userPassword by viewModel.password.collectAsState()
+    val authState by viewModel.authState.collectAsState()
 
-    var loginError by remember { mutableStateOf(false) }
-    var passwordError by remember { mutableStateOf(false) }
+    val loginError = authState is AuthState.Error
 
     Column(
         modifier = modifier.fillMaxSize().padding().padding(20.dp),
@@ -74,11 +75,11 @@ fun AuthScreen(
                 viewModel.updateUsername(it)
             },
             label = { Text(text = "input your login") },
-            placeholder = { Text(text = "ivan ivanov") },
+            placeholder = { Text(text = "emilys") },
             singleLine = true,
             supportingText = {
                 if (loginError) {
-                    Text(text = "your login is incorrect")
+                    Text(text = "проверь логин и пароль (например, emilys / emilyspass)")
                 }
             },
             isError = loginError
@@ -91,15 +92,12 @@ fun AuthScreen(
             onValueChange = {
                 viewModel.updatePassword(it)
             },
-            label = { Text(text = "input your passoword") },
-            placeholder = { Text(text = "more than 6 symbols") },
+            label = { Text(text = "input your password") },
+            placeholder = { Text(text = "emilyspass") },
             singleLine = true,
-            supportingText = {
-                if (passwordError) {
-                    Text(text = "your password is incorrect")
-                }
-            },
-            isError = passwordError
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            isError = loginError
         )
 
         TextButton(
@@ -118,9 +116,31 @@ fun AuthScreen(
                 .padding(vertical = 30.dp),
             onClick = {
                 viewModel.login()
-            }
+                navController.navigate("userProfile") {
+                    popUpTo("auth") {
+                        inclusive = true
+                    }
+                }
+            },
+            enabled = authState !is AuthState.Loading
         ) {
             Text(text = "Login")
+        }
+
+        when (val state = authState) {
+            is AuthState.Authorized -> Text(
+                text = "Авторизация прошла успешно. Привет, ${state.user.username}!",
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 14.sp
+            )
+
+            is AuthState.Error -> Text(
+                text = state.message,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 14.sp
+            )
+
+            AuthState.Loading, AuthState.Unauthorized -> Unit
         }
     }
 }
