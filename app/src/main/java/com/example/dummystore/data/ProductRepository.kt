@@ -23,4 +23,8 @@ class ProductRepository @Inject constructor(private val apiService: ApiService) 
     suspend fun login(authRequest: AuthRequest): User {
         return apiService.login(authRequest)
     }
+
+    suspend fun getAuthUser(bearer: String): User {
+        return apiService.getAuthUser(bearer)
+    }
 }

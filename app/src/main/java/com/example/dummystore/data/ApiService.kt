@@ -21,4 +21,7 @@ interface ApiService {
 
     @POST("auth/login")
     suspend fun login(@Body authRequest: AuthRequest): User
+
+    @GET("auth/me")
+    suspend fun getAuthUser(@Header("Authorization") bearer: String): User
 }

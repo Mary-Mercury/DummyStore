@@ -24,7 +24,9 @@ import com.example.dummystore.ui.screens.others.OtherScreen
 import com.example.dummystore.ui.screens.productDetail.ProductDetail
 import com.example.dummystore.ui.screens.productDetail.ProductDetailViewModel
 import com.example.dummystore.ui.screens.categories.ProductByCategoriesScreen
+import com.example.dummystore.ui.screens.others.LoginViewModel
 import com.example.dummystore.ui.screens.others.UserProfileScreen
+import androidx.compose.runtime.collectAsState
 
 @Composable
 fun NestedNavigation(
@@ -65,17 +67,35 @@ fun NavGraphBuilder.othersGraph(
         startDestination = "others",
         route = Destinations.OTHERS.route
     ) {
-        composable(route = "others") {
-            OtherScreen(navController)
+
+        composable(route = "others") { backStackEntry ->
+            val parent = remember(backStackEntry) {
+                navController.getBackStackEntry("others")
+            }
+            val parentViewModel = hiltViewModel<LoginViewModel>(parent)
+            OtherScreen(
+                navController = navController,
+                viewModel = parentViewModel)
         }
 
-        composable(route = "auth") {
-            AuthScreen(navController)
+        composable(route = "auth") { backStackEntry ->
+            val parent = remember(backStackEntry) {
+                navController.getBackStackEntry("others")
+            }
+            val parentViewModel = hiltViewModel<LoginViewModel>(parent)
+            AuthScreen(navController = navController, viewModel = parentViewModel)
         }
 
-//        composable(route = "userProfile") {
-//            UserProfileScreen(navController)
-//        }
+        composable(route = "userProfile") { backStackEntry ->
+            val parent = remember(backStackEntry) {
+                navController.getBackStackEntry("others")
+            }
+            val parentViewModel = hiltViewModel<LoginViewModel>(parent)
+            UserProfileScreen(
+                navController = navController,
+                viewModel = parentViewModel,
+            )
+        }
     }
 }
 
